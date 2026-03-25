@@ -1,0 +1,1183 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>EPM - Análisis ESG y Gobernanza</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+      :root {
+        --epm-green: #00a650;
+        --epm-green-light: #72c02c;
+        --epm-charcoal: #2c2c2c;
+        --white: #ffffff;
+        --light-gray: #f5f5f5;
+        --mid-gray: #666666;
+        --border-gray: #e0e0e0;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+        scroll-padding-top: 68px;
+      }
+      body {
+        font-family: "Inter", Arial, sans-serif;
+        background-color: var(--light-gray);
+        color: var(--epm-charcoal);
+        line-height: 1.6;
+        overflow-x: hidden;
+      }
+
+      /* NAV */
+      nav {
+        position: sticky;
+        top: 0;
+        background-color: var(--epm-charcoal);
+        z-index: 1000;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0 30px;
+        height: 64px;
+        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
+      }
+      .nav-brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        text-decoration: none;
+        flex-shrink: 0;
+      }
+      .nav-brand-dot {
+        width: 28px;
+        height: 28px;
+        background: var(--epm-green);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        overflow: hidden;
+        position: relative;
+      }
+      .nav-brand-dot::after {
+        content: "";
+        position: absolute;
+        right: 0;
+        top: 0;
+        width: 50%;
+        height: 100%;
+        background: var(--epm-green-light);
+      }
+      .nav-brand-text {
+        color: var(--white);
+        font-size: 1.1rem;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+      }
+      .nav-brand-text span {
+        color: var(--epm-green);
+      }
+      .nav-links {
+        display: flex;
+        gap: 4px;
+        flex-wrap: wrap;
+      }
+      .nav-links a {
+        color: rgba(255, 255, 255, 0.75);
+        text-decoration: none;
+        font-size: 0.85rem;
+        font-weight: 600;
+        padding: 8px 12px;
+        border-radius: 6px;
+        transition:
+          color 0.3s ease,
+          background 0.3s ease;
+        position: relative;
+      }
+      .nav-links a::after {
+        content: "";
+        position: absolute;
+        bottom: 4px;
+        left: 12px;
+        right: 12px;
+        height: 2px;
+        background: var(--epm-green);
+        border-radius: 2px;
+        transform: scaleX(0);
+        transition: transform 0.3s ease;
+        transform-origin: left;
+      }
+      .nav-links a:hover {
+        color: var(--white);
+        background: rgba(255, 255, 255, 0.07);
+      }
+      .nav-links a:hover::after {
+        transform: scaleX(1);
+      }
+      .nav-links a.active {
+        color: var(--epm-green);
+        background: rgba(0, 166, 80, 0.12);
+      }
+      .nav-links a.active::after {
+        transform: scaleX(1);
+      }
+      /* Scroll progress bar */
+      #progress-bar {
+        position: fixed;
+        top: 64px;
+        left: 0;
+        height: 3px;
+        background: var(--epm-green);
+        width: 0%;
+        z-index: 1001;
+        transition: width 0.1s linear;
+      }
+      /* Sections */
+      .section-wrapper {
+        width: 100%;
+      }
+      .section-wrapper.alt-bg {
+        background: var(--white);
+      }
+      .section-wrapper.dark-bg {
+        background: var(--epm-charcoal);
+      }
+      section {
+        padding: 90px 30px;
+        max-width: 1200px;
+        margin: 0 auto;
+        opacity: 0;
+        transform: translateY(30px);
+        transition:
+          opacity 0.7s ease,
+          transform 0.7s ease;
+      }
+      section.visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+      .center-heading {
+        text-align: center;
+        margin-bottom: 50px;
+      }
+      h2 {
+        font-size: 2.1rem;
+        color: var(--epm-green);
+        display: inline-block;
+        border-bottom: 3px solid var(--epm-green-light);
+        padding-bottom: 10px;
+      }
+      .section-intro {
+        text-align: center;
+        max-width: 700px;
+        margin: -25px auto 40px;
+        color: var(--mid-gray);
+        font-size: 1rem;
+        line-height: 1.7;
+      }
+
+      /* Section 1 — Hero */
+      .hero {
+        background-color: var(--epm-charcoal);
+        color: var(--white);
+        padding: 110px 30px 90px;
+        max-width: 100%;
+        text-align: center;
+        opacity: 1;
+        transform: none;
+        border-bottom: 4px solid var(--epm-green);
+      }
+      .hero h1 {
+        font-size: 2.8rem;
+        margin-bottom: 18px;
+        font-weight: 700;
+        color: var(--epm-green);
+        line-height: 1.25;
+        max-width: 800px;
+        margin-left: auto;
+        margin-right: auto;
+      }
+      .hero h3 {
+        font-size: 1.2rem;
+        color: rgba(255, 255, 255, 0.75);
+        margin-bottom: 55px;
+        font-weight: 400;
+        letter-spacing: 0.02em;
+      }
+      .hero-stats {
+        display: flex;
+        justify-content: center;
+        gap: 25px;
+        flex-wrap: wrap;
+      }
+      .stat-box {
+        background: rgba(255, 255, 255, 0.06);
+        padding: 30px 35px;
+        border-radius: 12px;
+        border: 1px solid rgba(0, 166, 80, 0.35);
+        flex: 1;
+        min-width: 240px;
+        max-width: 310px;
+        transition:
+          transform 0.3s,
+          border-color 0.3s;
+      }
+      .stat-box:hover {
+        transform: translateY(-5px);
+        border-color: var(--epm-green);
+      }
+      .stat-value {
+        font-size: 2.6rem;
+        font-weight: 700;
+        color: var(--epm-green);
+        margin-bottom: 10px;
+        letter-spacing: -0.01em;
+      }
+      .stat-label {
+        font-size: 1rem;
+        font-weight: 600;
+        color: rgba(255, 255, 255, 0.8);
+      }
+
+      /* Section 2 */
+      .epm-info {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 40px;
+        align-items: start;
+      }
+      @media (max-width: 768px) {
+        .epm-info {
+          grid-template-columns: 1fr;
+        }
+      }
+      .epm-info p {
+        color: var(--mid-gray);
+        margin-bottom: 15px;
+      }
+      .epm-info ul li span {
+        color: var(--epm-charcoal) !important;
+      }
+      .gov-diagram {
+        background-color: var(--white);
+        padding: 40px;
+        border-radius: 14px;
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.09);
+        text-align: center;
+        border-top: 4px solid var(--epm-green);
+        transition: box-shadow 0.3s ease;
+      }
+      .gov-diagram:hover {
+        box-shadow: 0 16px 40px rgba(0, 166, 80, 0.12);
+      }
+      .gov-node {
+        background-color: var(--epm-green);
+        color: var(--white);
+        padding: 16px 20px;
+        border-radius: 10px;
+        font-weight: 700;
+        margin: 10px auto;
+        width: 80%;
+        letter-spacing: 0.01em;
+        transition: background 0.3s ease;
+      }
+      .gov-node:hover {
+        background-color: #008f46;
+      }
+      .gov-arrow {
+        font-size: 1.8rem;
+        color: var(--epm-green-light);
+        margin: 4px 0;
+        line-height: 1;
+      }
+
+      /* Section 3 */
+      .cards-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+      }
+      .doc-card {
+        background: var(--white);
+        padding: 25px;
+        border-top: 5px solid var(--epm-green);
+        border-radius: 10px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        transition:
+          transform 0.3s,
+          box-shadow 0.3s;
+      }
+      .doc-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(0, 166, 80, 0.15);
+      }
+      .doc-year {
+        background: #e8f8ef;
+        color: var(--epm-green);
+        display: inline-block;
+        padding: 5px 15px;
+        border-radius: 15px;
+        font-size: 0.85rem;
+        font-weight: bold;
+        margin-bottom: 15px;
+        border: 1px solid #b3e6cc;
+      }
+      .doc-title {
+        font-size: 1.1rem;
+        font-weight: bold;
+        margin-bottom: 10px;
+        color: var(--epm-charcoal);
+      }
+      .doc-standards {
+        font-size: 0.9rem;
+        color: var(--mid-gray);
+      }
+
+      /* Sections 4 & 5 */
+      .chart-container {
+        background: var(--white);
+        padding: 35px;
+        border-radius: 14px;
+        box-shadow: 0 8px 28px rgba(0, 0, 0, 0.07);
+        border-top: 4px solid var(--epm-green);
+        transition: box-shadow 0.3s ease;
+      }
+      .chart-container:hover {
+        box-shadow: 0 14px 40px rgba(0, 166, 80, 0.12);
+      }
+      .chart-wrapper {
+        position: relative;
+        height: 60vh;
+        width: 100%;
+        display: flex;
+        justify-content: center;
+      }
+
+      /* Section 6 */
+      .ods-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 22px;
+      }
+      @media (max-width: 900px) {
+        .ods-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+      @media (max-width: 500px) {
+        .ods-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+      .ods-card {
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 5px 18px rgba(0, 0, 0, 0.07);
+        display: flex;
+        flex-direction: column;
+        background: var(--white);
+        transition:
+          transform 0.3s ease,
+          box-shadow 0.3s ease;
+      }
+      .ods-card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 14px 35px rgba(0, 0, 0, 0.13);
+      }
+      .ods-header {
+        padding: 16px;
+        color: var(--white);
+        font-weight: 700;
+        font-size: 1rem;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+        line-height: 1.3;
+      }
+      .ods-header span {
+        font-size: 0.8rem;
+        font-weight: 600;
+        opacity: 0.9;
+        letter-spacing: 0.03em;
+      }
+      .ods-body {
+        padding: 20px;
+        font-size: 1.25rem;
+        color: var(--epm-charcoal);
+        font-weight: 700;
+        text-align: center;
+        flex-grow: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+      }
+
+      /* Section 7 */
+      .ethics-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 22px;
+      }
+      @media (max-width: 900px) {
+        .ethics-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+      @media (max-width: 500px) {
+        .ethics-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+      .ethics-card {
+        background: var(--epm-charcoal);
+        color: var(--white);
+        padding: 32px 25px;
+        border-radius: 12px;
+        text-align: center;
+        transition:
+          transform 0.3s ease,
+          background 0.3s ease,
+          box-shadow 0.3s ease;
+        border-bottom: 4px solid var(--epm-green);
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+      }
+      .ethics-card:hover {
+        transform: translateY(-6px);
+        background: #363636;
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+      }
+      .ethics-icon {
+        font-size: 2.8rem;
+        margin-bottom: 18px;
+        line-height: 1;
+        display: block;
+      }
+      .ethics-title {
+        font-size: 1rem;
+        font-weight: 700;
+        margin-bottom: 10px;
+        color: var(--white);
+        line-height: 1.4;
+      }
+      .ethics-desc {
+        font-size: 0.88rem;
+        color: #b8f0d0;
+        line-height: 1.5;
+      }
+
+      /* Section 8 */
+      .metrics-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 22px;
+      }
+      @media (max-width: 768px) {
+        .metrics-grid {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+      @media (max-width: 500px) {
+        .metrics-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+      .metric-card {
+        background: var(--white);
+        padding: 32px 25px;
+        border-radius: 12px;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+        text-align: center;
+        border-left: 5px solid var(--epm-green);
+        transition:
+          transform 0.3s ease,
+          box-shadow 0.3s ease,
+          border-color 0.3s ease;
+      }
+      .metric-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 14px 35px rgba(0, 166, 80, 0.15);
+        border-color: var(--epm-green-light);
+      }
+      .metric-val {
+        font-size: 2.2rem;
+        font-weight: 700;
+        color: var(--epm-green);
+        margin-bottom: 6px;
+        letter-spacing: -0.02em;
+      }
+      .metric-label {
+        font-size: 0.95rem;
+        color: var(--mid-gray);
+        font-weight: 600;
+        line-height: 1.4;
+      }
+
+      /* Footer */
+      footer {
+        background: var(--epm-charcoal);
+        color: var(--white);
+        padding: 50px 30px 40px;
+        text-align: center;
+        font-size: 0.95rem;
+        border-top: 4px solid var(--epm-green);
+      }
+      .footer-content {
+        max-width: 800px;
+        margin: 0 auto;
+        display: grid;
+        gap: 8px;
+      }
+      .footer-content strong {
+        font-size: 1.1rem;
+        color: var(--epm-green);
+      }
+      .ia-note {
+        margin-top: 28px;
+        font-size: 0.83rem;
+        color: rgba(255, 255, 255, 0.5);
+        border-top: 1px solid rgba(255, 255, 255, 0.12);
+        padding-top: 24px;
+        line-height: 1.6;
+        max-width: 700px;
+        margin-left: auto;
+        margin-right: auto;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Progress Bar -->
+    <div id="progress-bar"></div>
+
+    <nav id="main-nav">
+      <a href="#inicio" class="nav-brand">
+        <div class="nav-brand-dot"></div>
+        <span class="nav-brand-text">EP<span>M</span></span>
+      </a>
+      <div class="nav-links">
+        <a href="#inicio" data-section="inicio">Inicio</a>
+        <a href="#perfil" data-section="perfil">Perfil</a>
+        <a href="#documentos" data-section="documentos">Documentos</a>
+        <a href="#marcos" data-section="marcos">Marcos ESG</a>
+        <a href="#materialidad" data-section="materialidad">Materialidad</a>
+        <a href="#ods" data-section="ods">ODS</a>
+        <a href="#etica" data-section="etica">Ética</a>
+        <a href="#metricas" data-section="metricas">Métricas</a>
+      </div>
+    </nav>
+
+    <!-- SECTION 1 — HERO HEADER -->
+    <section id="inicio" class="hero">
+      <h1>Contribuir a la armonía de la vida para un mundo mejor</h1>
+      <h3>Análisis de Gobernanza Corporativa y Criterios ESG — ACA 2, 2026</h3>
+      <div class="hero-stats">
+        <div class="stat-box">
+          <div class="stat-value" id="counter-mw">0 MW</div>
+          <div class="stat-label">Capacidad instalada</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-value" id="counter-pct">0%</div>
+          <div class="stat-label">Cobertura de energía en Colombia</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-value" id="counter-cop">COP 0 Billones</div>
+          <div class="stat-label">Transferencias anuales a Medellín</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2 — WHAT IS EPM -->
+    <section id="perfil">
+      <div class="center-heading"><h2>¿Qué es EPM?</h2></div>
+      <div class="epm-info">
+        <div>
+          <p style="margin-bottom: 15px">
+            EPM es una empresa industrial y comercial del Estado, propiedad 100%
+            del Municipio de Medellín, creada en 1955. EPM opera a través de 7
+            líneas de negocio clave:
+          </p>
+          <ul
+            style="
+              margin-left: 20px;
+              margin-bottom: 15px;
+              list-style-type: square;
+              color: var(--epm-green);
+            "
+          >
+            <li>
+              <span style="color: var(--epm-charcoal)"
+                >Generación de energía</span
+              >
+            </li>
+            <li>
+              <span style="color: var(--epm-charcoal)"
+                >Transmisión de energía</span
+              >
+            </li>
+            <li>
+              <span style="color: var(--epm-charcoal)"
+                >Distribución de energía</span
+              >
+            </li>
+            <li>
+              <span style="color: var(--epm-charcoal)">Provisión de agua</span>
+            </li>
+            <li>
+              <span style="color: var(--epm-charcoal)">Aguas residuales</span>
+            </li>
+            <li>
+              <span style="color: var(--epm-charcoal)">Residuos sólidos</span>
+            </li>
+            <li><span style="color: var(--epm-charcoal)">Gas natural</span></li>
+          </ul>
+          <p>
+            La compañía lidera un grupo compuesto por 47 filiales, con presencia
+            operativa en 5 países de América Latina.
+          </p>
+        </div>
+        <div class="gov-diagram">
+          <h3 style="margin-bottom: 20px; color: var(--epm-green)">
+            Estructura de Gobernanza
+          </h3>
+          <div>
+            <div class="gov-node">
+              Municipio de Medellín<br /><span
+                style="font-size: 0.85em; font-weight: normal; opacity: 0.9"
+                >(Propietario)</span
+              >
+            </div>
+            <div class="gov-arrow">▼</div>
+            <div class="gov-node">
+              Junta Directiva<br /><span
+                style="font-size: 0.85em; font-weight: normal; opacity: 0.9"
+                >(9 miembros, 5 comités)</span
+              >
+            </div>
+            <div class="gov-arrow">▼</div>
+            <div class="gov-node">Gerencia General</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3 — ESG DOCUMENTS INVENTORY -->
+    <section id="documentos">
+      <div class="center-heading"><h2>Inventario de Documentos ESG</h2></div>
+      <div class="cards-grid">
+        <div class="doc-card">
+          <div class="doc-year">2022</div>
+          <div class="doc-title">Informe de Sostenibilidad</div>
+          <div class="doc-standards">Estándares: GRI, SASB</div>
+        </div>
+        <div class="doc-card">
+          <div class="doc-year">2024</div>
+          <div class="doc-title">Informe de Gestión y Sostenibilidad</div>
+          <div class="doc-standards">Estándares: GRI, ODS</div>
+        </div>
+        <div class="doc-card">
+          <div class="doc-year">2024</div>
+          <div class="doc-title">Informe Anual de Gobierno Corporativo</div>
+          <div class="doc-standards">Estándares: OCDE</div>
+        </div>
+        <div class="doc-card">
+          <div class="doc-year">2019-2025</div>
+          <div class="doc-title">Código de Gobierno Corporativo</div>
+          <div class="doc-standards">7 actualizaciones desde 2019</div>
+        </div>
+        <div class="doc-card">
+          <div class="doc-year">2024</div>
+          <div class="doc-title">Estrategia Climática</div>
+          <div class="doc-standards">Estándares: TCFD</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4 — ESG FRAMEWORKS RADAR -->
+    <section id="marcos">
+      <div class="center-heading">
+        <h2>Adopción de Marcos Internacionales ESG</h2>
+      </div>
+      <div class="chart-container">
+        <div class="chart-wrapper">
+          <canvas id="radarChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5 — MATERIALITY MATRIX -->
+    <section id="materialidad">
+      <div class="center-heading"><h2>Matriz de Materialidad</h2></div>
+      <div class="chart-container">
+        <div class="chart-wrapper">
+          <canvas id="scatterChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 6 — ODS GRID -->
+    <section id="ods">
+      <div class="center-heading">
+        <h2>Objetivos de Desarrollo Sostenible (ODS) Priorizados</h2>
+      </div>
+      <div class="ods-grid">
+        <div class="ods-card">
+          <div class="ods-header" style="background: #26bde2">
+            <span>ODS 6</span> Agua Limpia y Saneamiento
+          </div>
+          <div class="ods-body">
+            97.67%<br /><span style="font-size: 0.9rem; font-weight: normal"
+              >Cobertura</span
+            >
+          </div>
+        </div>
+        <div class="ods-card">
+          <div class="ods-header" style="background: #fcc30b">
+            <span>ODS 7</span> Energía Asequible y No Contaminante
+          </div>
+          <div class="ods-body">
+            97.25%<br /><span style="font-size: 0.9rem; font-weight: normal"
+              >Cobertura</span
+            >
+          </div>
+        </div>
+        <div class="ods-card">
+          <div class="ods-header" style="background: #a21942">
+            <span>ODS 8</span> Trabajo Decente y Crecimiento Económico
+          </div>
+          <div class="ods-body">
+            2.269<br /><span style="font-size: 0.9rem; font-weight: normal"
+              >Empleados</span
+            >
+          </div>
+        </div>
+        <div class="ods-card">
+          <div class="ods-header" style="background: #fd6925">
+            <span>ODS 9</span> Industria, Innovación e Infraestructura
+          </div>
+          <div class="ods-body">
+            400 MWp<br /><span style="font-size: 0.9rem; font-weight: normal"
+              >Solar anunciada</span
+            >
+          </div>
+        </div>
+        <div class="ods-card">
+          <div class="ods-header" style="background: #fd9d24">
+            <span>ODS 11</span> Ciudades y Comunidades Sostenibles
+          </div>
+          <div class="ods-body">
+            3.000<br /><span style="font-size: 0.9rem; font-weight: normal"
+              >Usuarios de carga VE</span
+            >
+          </div>
+        </div>
+        <div class="ods-card">
+          <div class="ods-header" style="background: #3f7e44">
+            <span>ODS 13</span> Acción por el Clima
+          </div>
+          <div class="ods-body">
+            1.844.342<br /><span style="font-size: 0.9rem; font-weight: normal"
+              >tCO2e evitadas</span
+            >
+          </div>
+        </div>
+        <div class="ods-card">
+          <div class="ods-header" style="background: #56c02b">
+            <span>ODS 15</span> Vida de Ecosistemas Terrestres
+          </div>
+          <div class="ods-body">
+            137.000<br /><span style="font-size: 0.9rem; font-weight: normal"
+              >Hectáreas protegidas</span
+            >
+          </div>
+        </div>
+        <div class="ods-card">
+          <div class="ods-header" style="background: #19486a">
+            <span>ODS 17</span> Alianzas para Lograr los Objetivos
+          </div>
+          <div class="ods-body">
+            COP 2.6B<br /><span style="font-size: 0.9rem; font-weight: normal"
+              >Transferidos a Medellín</span
+            >
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 7 — ANTI-CORRUPTION AND ETHICS -->
+    <section id="etica">
+      <div class="center-heading"><h2>Ética y Anticorrupción</h2></div>
+      <div class="ethics-grid">
+        <div class="ethics-card">
+          <div class="ethics-icon">⚖️</div>
+          <div class="ethics-title">Código de Gobierno Corporativo</div>
+          <div class="ethics-desc">Adoptado en 2019, actualizado 7 veces.</div>
+        </div>
+        <div class="ethics-card">
+          <div class="ethics-icon">📞</div>
+          <div class="ethics-title">Contacto Transparente</div>
+          <div class="ethics-desc">Línea ética anónima y confidencial.</div>
+        </div>
+        <div class="ethics-card">
+          <div class="ethics-icon">🗺️</div>
+          <div class="ethics-title">Mapa de Riesgos de Corrupción 2025</div>
+          <div class="ethics-desc">23 riesgos críticos identificados.</div>
+        </div>
+        <div class="ethics-card">
+          <div class="ethics-icon">👁️</div>
+          <div class="ethics-title">Comité de Auditoría y Riesgos</div>
+          <div class="ethics-desc">Comité de vigilancia independiente.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 8 — KEY METRICS DASHBOARD -->
+    <section id="metricas">
+      <div class="center-heading"><h2>Tablero de Métricas Clave</h2></div>
+      <div class="metrics-grid">
+        <div class="metric-card">
+          <div class="metric-val">COP 1.6B</div>
+          <div class="metric-label">EBITDA (Servicios de Energía)</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-val">76.15%</div>
+          <div class="metric-label">Capacidad Renovable</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-val">COP 62.4B</div>
+          <div class="metric-label">Inversión Ambiental</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-val">353.601</div>
+          <div class="metric-label">Personas (Programas Sociales)</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-val">47</div>
+          <div class="metric-label">Filiales (Estructura del Grupo)</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-val">5</div>
+          <div class="metric-label">Países (Presencia Internacional)</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 9 — FOOTER -->
+    <footer>
+      <div class="footer-content">
+        <strong>Orlando Manuel Ospino Hernández</strong>
+        <span>orlando.ospino@cun.edu.co</span>
+        <span>Gobernanza en la Transición Energética — ACA 2</span>
+        <span>Docente: Boris Reina Romero</span>
+        <span>CUN 2026</span>
+      </div>
+      <div class="ia-note">
+        Declaración de uso de IA: Este trabajo fue elaborado con apoyo de
+        herramientas de inteligencia artificial (Claude, Perplexity) como
+        asistentes de investigación y redacción, bajo la supervisión y criterio
+        académico del estudiante.
+      </div>
+    </footer>
+
+    <!-- SCRIPTS -->
+    <script>
+      // Intersection Observer for scroll animations
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("visible");
+            }
+          });
+        },
+        { threshold: 0.1 },
+      );
+
+      document.querySelectorAll("section:not(.hero)").forEach((sec) => {
+        observer.observe(sec);
+      });
+
+      // Animated counters for Hero stats
+      function animateCounter(id, start, end, duration, formatter) {
+        const el = document.getElementById(id);
+        const startTime = performance.now();
+        function update(now) {
+          const elapsed = now - startTime;
+          const progress = Math.min(elapsed / duration, 1);
+          // ease-out cubic
+          const ease = 1 - Math.pow(1 - progress, 3);
+          const value = start + (end - start) * ease;
+          el.textContent = formatter(value);
+          if (progress < 1) requestAnimationFrame(update);
+        }
+        requestAnimationFrame(update);
+      }
+
+      window.addEventListener("load", () => {
+        // 4.856 MW
+        animateCounter("counter-mw", 0, 4856, 2000, (v) => {
+          const whole = Math.floor(v);
+          const formatted = whole.toLocaleString("de-DE"); // uses . as thousands separator
+          return formatted + " MW";
+        });
+        // 97.25%
+        animateCounter(
+          "counter-pct",
+          0,
+          97.25,
+          2000,
+          (v) => v.toFixed(2) + "%",
+        );
+        // COP 2.6 Billones
+        animateCounter(
+          "counter-cop",
+          0,
+          2.6,
+          2000,
+          (v) => "COP " + v.toFixed(1) + " Billones",
+        );
+      });
+
+      // Scroll progress bar
+      const progressBar = document.getElementById("progress-bar");
+      window.addEventListener(
+        "scroll",
+        () => {
+          const scrollTop = window.scrollY;
+          const docHeight =
+            document.documentElement.scrollHeight - window.innerHeight;
+          const pct = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+          progressBar.style.width = pct + "%";
+        },
+        { passive: true },
+      );
+
+      // Active nav link via IntersectionObserver
+      const navLinks = document.querySelectorAll(".nav-links a[data-section]");
+      const allSections = document.querySelectorAll("section[id]");
+      const navObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              const id = entry.target.getAttribute("id");
+              navLinks.forEach((a) => {
+                a.classList.toggle("active", a.dataset.section === id);
+              });
+            }
+          });
+        },
+        { threshold: 0.35 },
+      );
+      allSections.forEach((sec) => navObserver.observe(sec));
+
+      // Initialize Charts when they come into view or immediately
+      Chart.defaults.font.family = "'Inter', sans-serif";
+      Chart.defaults.color = "#2C2C2C";
+
+      // Radar Chart (Section 4)
+      const ctxRadar = document.getElementById("radarChart").getContext("2d");
+      const radarChart = new Chart(ctxRadar, {
+        type: "radar",
+        data: {
+          labels: [
+            "GRI 2021",
+            "SASB (Servicios Eléctricos)",
+            "TCFD",
+            "Pacto Global ONU",
+            "OCDE (Gobierno Corporativo)",
+            "ODS Agenda 2030",
+          ],
+          datasets: [
+            {
+              label: "Nivel de Adopción",
+              data: [100, 75, 50, 100, 100, 100], // High=100, Medium-High=75, Medium=50
+              backgroundColor: "rgba(0, 166, 80, 0.15)",
+              borderColor: "#00A650",
+              pointBackgroundColor: "#004d25",
+              pointBorderColor: "#fff",
+              pointHoverBackgroundColor: "#fff",
+              pointHoverBorderColor: "#00A650",
+              borderWidth: 2,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            r: {
+              angleLines: { color: "rgba(0,0,0,0.1)" },
+              grid: { color: "rgba(0,0,0,0.1)" },
+              pointLabels: { font: { size: 12, weight: "bold" } },
+              ticks: {
+                display: true,
+                stepSize: 25,
+                callback: function (value) {
+                  if (value === 100) return "Alto";
+                  if (value === 75) return "Medio-Alto";
+                  if (value === 50) return "Medio";
+                  if (value === 25) return "Bajo";
+                  return "";
+                },
+              },
+              min: 0,
+              max: 100,
+            },
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: function (context) {
+                  let val = context.raw;
+                  if (val === 100) return " Adopción: Alta";
+                  if (val === 75) return " Adopción: Medio-Alta";
+                  if (val === 50) return " Adopción: Media (desde 2024)";
+                  return " Nivel: " + val;
+                },
+              },
+            },
+          },
+        },
+      });
+
+      // Scatter Chart (Section 5)
+      const ctxScatter = document
+        .getElementById("scatterChart")
+        .getContext("2d");
+      const scatterData = [
+        { x: 8.5, y: 9.0, label: "Gobierno Corporativo" },
+        { x: 7.8, y: 8.2, label: "Solidez Financiera" },
+        { x: 8.2, y: 7.5, label: "Cambio Climático" },
+        { x: 7.0, y: 8.8, label: "Acceso y Asequibilidad" },
+        { x: 6.5, y: 7.8, label: "Energías Renovables" },
+        { x: 8.8, y: 6.5, label: "Transparencia" },
+        { x: 3.5, y: 8.5, label: "Biodiversidad y Agua" },
+        { x: 5.8, y: 6.2, label: "Gestión de Riesgos" },
+        { x: 4.5, y: 7.2, label: "Derechos Humanos" },
+        { x: 6.5, y: 5.5, label: "Innovación Tecnológica" },
+        { x: 5.2, y: 5.8, label: "Desarrollo Social" },
+      ];
+
+      const pointColors = scatterData.map((d) =>
+        d.x >= 5 && d.y >= 5 ? "#004d25" : "#72C02C",
+      ); // Doubly material in upper-right = EPM dark green
+
+      const scatterChart = new Chart(ctxScatter, {
+        type: "scatter",
+        data: {
+          datasets: [
+            {
+              label: "Temas Materiales",
+              data: scatterData,
+              backgroundColor: pointColors,
+              pointRadius: 8,
+              pointHoverRadius: 10,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: function (ctx) {
+                  return (
+                    ctx.raw.label + " (" + ctx.raw.x + ", " + ctx.raw.y + ")"
+                  );
+                },
+              },
+            },
+            annotation: {
+              annotations: {
+                line1: {
+                  type: "line",
+                  xMin: 5,
+                  xMax: 5,
+                  yMin: 0,
+                  yMax: 10,
+                  borderColor: "rgba(0,0,0,0.3)",
+                  borderWidth: 2,
+                  borderDash: [5, 5],
+                },
+                line2: {
+                  type: "line",
+                  yMin: 5,
+                  yMax: 5,
+                  xMin: 0,
+                  xMax: 10,
+                  borderColor: "rgba(0,0,0,0.3)",
+                  borderWidth: 2,
+                  borderDash: [5, 5],
+                },
+              },
+            },
+          },
+          scales: {
+            x: {
+              title: {
+                display: true,
+                text: "Materialidad Financiera",
+                font: { weight: "bold", size: 14 },
+              },
+              min: 0,
+              max: 10,
+              grid: { color: "rgba(0,0,0,0.05)" },
+            },
+            y: {
+              title: {
+                display: true,
+                text: "Materialidad de Impacto",
+                font: { weight: "bold", size: 14 },
+              },
+              min: 0,
+              max: 10,
+              grid: { color: "rgba(0,0,0,0.05)" },
+            },
+          },
+        },
+        plugins: [
+          {
+            id: "midlines",
+            beforeDraw: (chart) => {
+              const ctx = chart.canvas.getContext("2d");
+              const xAxis = chart.scales.x;
+              const yAxis = chart.scales.y;
+              ctx.save();
+              ctx.beginPath();
+              ctx.setLineDash([5, 5]);
+              ctx.strokeStyle = "rgba(0,0,0,0.3)";
+              ctx.lineWidth = 1;
+
+              // Vertical midline (x=5)
+              let x5 = xAxis.getPixelForValue(5);
+              ctx.moveTo(x5, yAxis.top);
+              ctx.lineTo(x5, yAxis.bottom);
+
+              // Horizontal midline (y=5)
+              let y5 = yAxis.getPixelForValue(5);
+              ctx.moveTo(xAxis.left, y5);
+              ctx.lineTo(xAxis.right, y5);
+
+              ctx.stroke();
+              ctx.restore();
+            },
+          },
+        ],
+      });
+    </script>
+  </body>
+</html>
